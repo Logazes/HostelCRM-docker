@@ -1,0 +1,38 @@
+[
+    {
+        "ID_room": 1,
+        "number_room": 1,
+        "count_bed": 1,
+        "tarif": 1
+    },
+    {
+        "ID_room": 2,
+        "number_room": 2,
+        "count_bed": 1,
+        "tarif": 2
+    },
+    {
+        "ID_room": 3,
+        "number_room": 3,
+        "count_bed": 1,
+        "tarif": 3
+    },
+    {
+        "ID_room": 4,
+        "number_room": 4,
+        "count_bed": 1,
+        "tarif": 4
+    },
+    {
+        "ID_room": 5,
+        "number_room": 5,
+        "count_bed": 1,
+        "tarif": 5
+    },
+    {
+        "ID_room": 6,
+        "number_room": 6,
+        "count_bed": 1,
+        "tarif": 6
+    }
+]

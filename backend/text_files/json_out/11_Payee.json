@@ -1,0 +1,38 @@
+[
+    {
+        "ID_payee": 1,
+        "fk_guest": 1,
+        "is_contragent": 1,
+        "fk_contragent": 1
+    },
+    {
+        "ID_payee": 2,
+        "fk_guest": 2,
+        "is_contragent": 1,
+        "fk_contragent": 2
+    },
+    {
+        "ID_payee": 3,
+        "fk_guest": 3,
+        "is_contragent": 1,
+        "fk_contragent": 3
+    },
+    {
+        "ID_payee": 4,
+        "fk_guest": 4,
+        "is_contragent": 0,
+        "fk_contragent": 4
+    },
+    {
+        "ID_payee": 5,
+        "fk_guest": 5,
+        "is_contragent": 1,
+        "fk_contragent": 5
+    },
+    {
+        "ID_payee": 6,
+        "fk_guest": 6,
+        "is_contragent": 1,
+        "fk_contragent": 1
+    }
+]

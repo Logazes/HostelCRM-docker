@@ -1,0 +1,56 @@
+[
+    {
+        "ID_payment": 1,
+        "fk_stay": 1,
+        "date_pay": "2026-10-07T14:15:00",
+        "summ": 3600,
+        "type_pay": "Безналичный",
+        "fk_payee": 1,
+        "status": "Оплачен"
+    },
+    {
+        "ID_payment": 2,
+        "fk_stay": 2,
+        "date_pay": "2026-10-08T14:20:00",
+        "summ": 8400,
+        "type_pay": "Безналичный",
+        "fk_payee": 2,
+        "status": "Оплачен"
+    },
+    {
+        "ID_payment": 3,
+        "fk_stay": 3,
+        "date_pay": "2026-10-07T14:25:00",
+        "summ": 4500,
+        "type_pay": "Безналичный",
+        "fk_payee": 3,
+        "status": "Оплачен"
+    },
+    {
+        "ID_payment": 4,
+        "fk_stay": 4,
+        "date_pay": "2026-10-11T12:10:00",
+        "summ": 10500,
+        "type_pay": "Карта",
+        "fk_payee": 4,
+        "status": "Оплачен"
+    },
+    {
+        "ID_payment": 5,
+        "fk_stay": 5,
+        "date_pay": "2026-10-12T15:30:00",
+        "summ": 17600,
+        "type_pay": "Перевод",
+        "fk_payee": 5,
+        "status": "Создан"
+    },
+    {
+        "ID_payment": 6,
+        "fk_stay": 6,
+        "date_pay": "2026-10-14T10:15:00",
+        "summ": 12500,
+        "type_pay": "Безналичный",
+        "fk_payee": 6,
+        "status": "Создан"
+    }
+]

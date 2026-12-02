@@ -1,0 +1,42 @@
+[
+    {
+        "ID_requisites": 1,
+        "fk_contragent": "COMP-001",
+        "requisites_score": 40702810100000001001,
+        "BIK": 44525225,
+        "correspondent_scope": 30101810400000000225,
+        "name_bank": "ПАО Сбербанк"
+    },
+    {
+        "ID_requisites": 2,
+        "fk_contragent": "COMP-002",
+        "requisites_score": 40702810200000002002,
+        "BIK": 44525974,
+        "correspondent_scope": 30101810145250000974,
+        "name_bank": "АО «ТБанк»"
+    },
+    {
+        "ID_requisites": 3,
+        "fk_contragent": "COMP-003",
+        "requisites_score": 40702810300000003003,
+        "BIK": 42202603,
+        "correspondent_scope": 30101810900000000603,
+        "name_bank": "Волго-Вятский банк ПАО Сбербанк"
+    },
+    {
+        "ID_requisites": 4,
+        "fk_contragent": "COMP-004",
+        "requisites_score": 40702810400000004004,
+        "BIK": 44030786,
+        "correspondent_scope": 30101810600000000786,
+        "name_bank": "Филиал «Северная столица» АО «Райффайзенбанк»"
+    },
+    {
+        "ID_requisites": 5,
+        "fk_contragent": "COMP-005",
+        "requisites_score": 40702810500000005005,
+        "BIK": 45209673,
+        "correspondent_scope": 30101810900000000673,
+        "name_bank": "Омское отделение № 8634 ПАО Сбербанк"
+    }
+]

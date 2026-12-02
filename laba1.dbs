@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project name="crm в хостел" database="LogicalDesign" id="3e27997f-625e-4ec7-83e6-f4b0300edf6f" >
+	<schema name="crm в хостел" >
+		<table name="Adress" prior="Adre" >
+			<column name="ID_address" type="INT" mandatory="y" />
+			<column name="post_index" type="VARCHAR" length="7" mandatory="y" />
+			<column name="subject" prior="city" type="CHAR" length="40" mandatory="y" />
+			<column name="city" type="CHAR" length="20" mandatory="y" />
+			<column name="street" type="VARCHAR" length="100" />
+			<column name="house" type="VARCHAR" length="5" />
+			<index name="pk_Adress" unique="PRIMARY_KEY" >
+				<column name="ID_address" />
+			</index>
+		</table>
+		<table name="Agent" prior="Представитель_Контерагента" >
+			<column name="ID_agent" prior="ID" type="INT" mandatory="y" />
+			<column name="FIO" type="CHAR" length="40" mandatory="y" />
+			<column name="contact_title" type="VARCHAR" length="20" mandatory="y" />
+			<column name="contact_phone" type="CHAR" length="15" />
+			<index name="pk_Представитель_Контерагента" unique="PRIMARY_KEY" >
+				<column name="ID_agent" />
+			</index>
+		</table>
+		<table name="Bed" prior="Койка-место" spec="" >
+			<comment><![CDATA[Для каждой койки присуща определенная комната.]]></comment>
+			<column name="ID_bed" prior="ID" type="INT" mandatory="y" />
+			<column name="fk_room" prior="number_room" type="INT" mandatory="y" >
+				<comment><![CDATA[Для каждой койки присуща определенная комната.]]></comment>
+			</column>
+			<column name="number_bed" prior="count_bed" type="INT" mandatory="y" />
+			<index name="pk_Комната_0" unique="PRIMARY_KEY" >
+				<column name="ID_bed" />
+			</index>
+			<index name="unq_number_room" unique="UNIQUE_INDEX" >
+				<column name="fk_room" />
+			</index>
+			<index name="unq_Койка-место_number_room" unique="UNIQUE_KEY" >
+				<column name="fk_room" />
+			</index>
+			<fk name="fk_Койка-место_Комната" to_schema="crm в хостел" to_table="Room" type="NonIdentifying" mandatory="y" cardinality="OneMore" range_from="0" range_to="0" update_action="cascade" options="" >
+				<fk_column name="fk_room" pk="ID_room" />
+			</fk>
+		</table>
+		<table name="Booking" prior="Бронирование" >
+			<comment><![CDATA[В системе создается запись бронирования на определенного гостя, фиксируется планируемый период проживания. Бронь создается до фактического заселения и может быть отменено.]]></comment>
+			<column name="ID_booking" prior="ID_settlement" type="INT" mandatory="y" />
+			<column name="fk_guest" type="INT" mandatory="y" />
+			<column name="fk_bed" type="INT" mandatory="y" />
+			<column name="date_start_bookig" prior="date_start" type="DATE" mandatory="y" >
+				<defo><![CDATA[sysdate]]></defo>
+			</column>
+			<column name="date_finish_booking" prior="date_finish" type="DATE" mandatory="y" >
+				<defo><![CDATA[sysdate]]></defo>
+			</column>
+			<column name="status" type="CHAR" length="15" />
+			<index name="pk_Бронирование" unique="PRIMARY_KEY" >
+				<column name="ID_booking" />
+			</index>
+			<fk name="fk_Бронирование_Гости" to_schema="crm в хостел" to_table="Guest" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" delete_action="cascade" update_action="cascade" options="" >
+				<fk_column name="fk_guest" pk="ID_guest" />
+			</fk>
+			<fk name="fk_Бронирование_Койка-место" to_schema="crm в хостел" to_table="Bed" type="NonIdentifying" mandatory="y" cardinality="One" range_from="0" range_to="0" >
+				<fk_column name="fk_bed" pk="ID_bed" />
+			</fk>
+		</table>
+		<table name="Contract" prior="Договор" >
+			<column name="ID_contract" prior="ID" type="INT" mandatory="y" />
+			<column name="contact_name" type="VARCHAR" length="20" mandatory="y" />
+			<column name="date_start" type="DATE" mandatory="y" >
+				<defo><![CDATA[sysdate]]></defo>
+			</column>
+			<column name="date_finish" type="DATE" />
+			<column name="status" prior="statys" type="CHAR" length="10" />
+			<index name="pk_Договор" unique="PRIMARY_KEY" >
+				<column name="ID_contract" />
+			</index>
+		</table>
+		<table name="Contragent" prior="Контрагент" >
+			<comment><![CDATA[Хостел принимает не только физические лица, но и представителей юридических. С компаний составляется договор, по которому хостел будет гарантировано обеспечивать проживание для сотрудников, если имеются свободные места, в свою очередь, компания по истечению договора оплачивает прибывание своих сотрудников.]]></comment>
+			<column name="ID_contragent" prior="ID" type="INT" mandatory="y" />
+			<column name="code_company" type="VARCHAR" length="4" mandatory="y" />
+			<column name="company_name" type="VARCHAR" length="100" mandatory="y" />
+			<column name="short_company_name" type="VARCHAR" length="30" />
+			<column name="branch" type="VARCHAR" length="20" />
+			<column name="OGRN" type="VARCHAR" length="13" mandatory="y" />
+			<column name="INN" type="VARCHAR" length="11" mandatory="y" />
+			<column name="KPP" type="VARCHAR" length="11" mandatory="y" />
+			<column name="contact_phone" type="CHAR" length="15" />
+			<column name="contact_email" type="VARCHAR" length="40" />
+			<column name="fk_agent" type="INT" mandatory="y" />
+			<column name="fk_contact" type="INT" mandatory="y" />
+			<column name="fk_address" type="INT" mandatory="y" />
+			<column name="fk_correspondenceAddress" type="INT" mandatory="y" />
+			<column name="fk_requisites" prior="fk_reqvisition" type="INT" mandatory="y" />
+			<index name="pk_Контрагент" unique="PRIMARY_KEY" >
+				<column name="ID_contragent" />
+			</index>
+			<index name="unq_fk_agent" unique="UNIQUE_INDEX" >
+				<column name="fk_agent" />
+			</index>
+			<index name="unq_Контрагент_fk_agent" unique="UNIQUE_KEY" >
+				<column name="fk_agent" />
+			</index>
+			<index name="unq_fk_contact" unique="UNIQUE_INDEX" >
+				<column name="fk_contact" />
+			</index>
+			<index name="unq_Контрагент_fk_contact" unique="UNIQUE_KEY" >
+				<column name="fk_contact" />
+			</index>
+			<fk name="fk_Контрагент_Представитель_Контерагента" to_schema="crm в хостел" to_table="Agent" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="fk_agent" pk="ID_agent" />
+			</fk>
+			<fk name="fk_Контрагент_Договор" to_schema="crm в хостел" to_table="Contract" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="fk_contact" pk="ID_contract" />
+			</fk>
+			<fk name="fk_Contragent_Adress" to_schema="crm в хостел" to_table="Adress" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="fk_address" pk="ID_address" />
+			</fk>
+			<fk name="fk_Contragent_Adress_0" to_schema="crm в хостел" to_table="Adress" type="NonIdentifying" mandatory="y" cardinality="One" range_from="0" range_to="0" >
+				<fk_column name="fk_correspondenceAddress" pk="ID_address" />
+			</fk>
+			<fk name="fk_Contragent_Requisites" to_schema="crm в хостел" to_table="Requisites" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="fk_requisites" pk="ID_requisites" />
+			</fk>
+		</table>
+		<table name="Guest" prior="Гости" >
+			<comment><![CDATA[В системе хранятся паспортные данные о госте. Такая запись создается и используется в регистрации в хостала, а также в дальнейших операциях. В случае повторного посещения новая запись не создается, а подгружается из БД.]]></comment>
+			<column name="ID_guest" prior="ID" type="INT" mandatory="y" />
+			<column name="FIO" type="CHAR" length="40" mandatory="y" />
+			<column name="date_born" prior="data_born" type="DATE" mandatory="y" />
+			<column name="contact_phone" type="CHAR" length="15" />
+			<column name="seria_pasport" type="CHAR" length="4" mandatory="y" />
+			<column name="number_pasport" type="CHAR" length="6" mandatory="y" />
+			<column name="who_gave" type="CHAR" length="30" mandatory="y" />
+			<column name="date_issue" type="DATE" mandatory="y" />
+			<column name="registration" type="CHAR" length="100" mandatory="y" />
+			<column name="citizenship" type="CHAR" length="15" mandatory="y" />
+			<index name="pk_Гости" unique="PRIMARY_KEY" >
+				<column name="ID_guest" />
+			</index>
+		</table>
+		<table name="Payee" prior="PAyee" >
+			<column name="ID_payee" prior="ID" type="INT" mandatory="y" />
+			<column name="fk_guest" prior="name" type="CHAR" length="30" mandatory="y" />
+			<column name="is_contragent" prior="contragent" type="BOOLEAN" mandatory="y" />
+			<column name="fk_contragent" prior="name_company" type="VARCHAR" length="100" mandatory="y" />
+			<index name="pk_Плательщик" unique="PRIMARY_KEY" >
+				<column name="ID_payee" />
+			</index>
+			<fk name="fk_Плательщик_Гости" to_schema="crm в хостел" to_table="Guest" type="NonIdentifying" mandatory="y" cardinality="One" range_from="0" range_to="0" >
+				<fk_column name="fk_guest" pk="ID_guest" />
+			</fk>
+			<fk name="fk_Плательщик_Контрагент" to_schema="crm в хостел" to_table="Contragent" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="fk_contragent" pk="ID_contragent" />
+			</fk>
+		</table>
+		<table name="Payment" prior="Платеж" >
+			<column name="ID_payment" prior="ID_pay" type="INT" mandatory="y" />
+			<column name="fk_stay" type="INT" mandatory="y" />
+			<column name="date_pay" type="DATETIME" mandatory="y" >
+				<defo><![CDATA[systimestamp]]></defo>
+			</column>
+			<column name="summ" type="MONEY" mandatory="y" />
+			<column name="type_pay" type="CHAR" length="15" mandatory="y" />
+			<column name="fk_payee" type="INT" mandatory="y" />
+			<column name="status" type="VARCHAR" length="25" />
+			<index name="pk_Entity" unique="PRIMARY_KEY" >
+				<column name="ID_payment" />
+			</index>
+			<fk name="fk_Платеж_Плательщик" to_schema="crm в хостел" to_table="Payee" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="fk_payee" pk="ID_payee" />
+			</fk>
+			<fk name="fk_Платеж_Проживание" to_schema="crm в хостел" to_table="Settlement" type="NonIdentifying" mandatory="y" cardinality="One" range_from="0" range_to="0" >
+				<fk_column name="fk_stay" pk="ID_settlement" />
+			</fk>
+		</table>
+		<table name="Requisites" prior="equisites" >
+			<column name="ID_requisites" type="INT" mandatory="y" />
+			<column name="fk_contragent" type="VARCHAR" mandatory="y" />
+			<column name="requisites_score" type="CHAR" length="20" mandatory="y" />
+			<column name="name_bank" type="CHAR" length="200" />
+			<column name="BIK" type="CHAR" length="9" mandatory="y" />
+			<column name="correspondent_scope" type="CHAR" length="20" mandatory="y" />
+			<index name="pk_Requisites" unique="PRIMARY_KEY" >
+				<column name="ID_requisites" />
+			</index>
+		</table>
+		<table name="Room" prior="Комната" >
+			<comment><![CDATA[В системе хранятся сведения о номере и количестве коек в нём.]]></comment>
+			<column name="ID_room" prior="ID" type="INT" mandatory="y" />
+			<column name="number_room" type="INT" mandatory="y" />
+			<column name="count_bed" type="INT" mandatory="y" />
+			<column name="tarif" prior="rate" type="MONEY" mandatory="y" />
+			<index name="pk_Комната" unique="PRIMARY_KEY" >
+				<column name="ID_room" />
+			</index>
+			<index name="unq_rate" unique="UNIQUE_INDEX" >
+				<column name="tarif" />
+			</index>
+			<index name="unq_Комната_rate" unique="UNIQUE_KEY" >
+				<column name="tarif" />
+			</index>
+			<fk name="fk_Комната_Тариф" to_schema="crm в хостел" to_table="Tarif" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="tarif" pk="ID_tarif" />
+			</fk>
+		</table>
+		<table name="Service" prior="Дополнительные_услуги" >
+			<column name="ID_service" prior="ID" type="INT" mandatory="y" />
+			<column name="name" type="CHAR" length="30" mandatory="y" />
+			<column name="type_services" type="CHAR" length="30" />
+			<column name="discription" type="CHAR" length="100" />
+			<column name="cost" type="MONEY" />
+			<index name="pk_Entity_1" unique="PRIMARY_KEY" >
+				<column name="ID_service" />
+			</index>
+		</table>
+		<table name="Settlement" prior="Проживание" >
+			<comment><![CDATA[Фиксируется фактическое пребывание гостя в хостеле.]]></comment>
+			<column name="ID_settlement" prior="ID" type="INT" mandatory="y" />
+			<column name="fk_booking" prior="fk_guest" type="INT" mandatory="y" />
+			<column name="date_start_settlement" prior="date_settlement" type="DATETIME" mandatory="y" >
+				<defo><![CDATA[systimestamp]]></defo>
+			</column>
+			<column name="date_finish_settlement" type="DATETIME" />
+			<column name="count_night" prior="date_finish_settlement" type="INT" />
+			<column name="fk_services" type="MONEY" mandatory="y" />
+			<index name="pk_Проживание" unique="PRIMARY_KEY" >
+				<column name="ID_settlement" />
+			</index>
+			<index name="unq_fk_guest" unique="UNIQUE_INDEX" >
+				<column name="fk_booking" />
+			</index>
+			<index name="unq_Проживание_fk_guest" unique="UNIQUE_KEY" >
+				<column name="fk_booking" />
+			</index>
+			<fk name="fk_Проживание_Бронирование" to_schema="crm в хостел" to_table="Booking" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" delete_action="cascade" >
+				<fk_column name="fk_booking" pk="ID_booking" />
+			</fk>
+			<fk name="fk_Проживание_Дополнительные_услуги" to_schema="crm в хостел" to_table="Service" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="fk_services" pk="ID_service" />
+			</fk>
+		</table>
+		<table name="Tarif" prior="Тариф" >
+			<column name="ID_tarif" prior="ID" type="INT" mandatory="y" />
+			<column name="cost" prior="cost_bed" type="INT" />
+			<column name="date_start_tarif" prior="start_tarif" type="DATE" mandatory="y" >
+				<defo><![CDATA[sysdate]]></defo>
+			</column>
+			<column name="date_finisg_tarif" prior="finisg_tarif" type="DATE" />
+			<column name="conditions" type="CHAR" length="100" />
+			<index name="pk_Entity_0" unique="PRIMARY_KEY" >
+				<column name="ID_tarif" />
+			</index>
+		</table>
+	</schema>
+	<diagram_group name="Default" id="e12c770d-1620-4678-ac06-4999665dbd30" >
+		<diagram name="Default Diagram" id="b94c45b5-9652-4272-95ad-b2a2c23cc1b3" show_column_type="y" show_relation="columns" >
+			<entity schema="crm в хостел" name="Adress" color="EEC1C1" x="722" y="646" />
+			<entity schema="crm в хостел" name="Agent" color="EEC1C1" x="57" y="551" />
+			<entity schema="crm в хостел" name="Bed" color="E8EEC1" x="285" y="57" />
+			<entity schema="crm в хостел" name="Booking" color="C2EEC1" x="342" y="285" />
+			<entity schema="crm в хостел" name="Contract" color="EEC1C1" x="57" y="722" />
+			<entity schema="crm в хостел" name="Contragent" color="EEC1C1" x="342" y="532" />
+			<entity schema="crm в хостел" name="Guest" color="C1D8EE" x="57" y="247" />
+			<entity schema="crm в хостел" name="Payee" color="E3C1EE" x="684" y="475" />
+			<entity schema="crm в хостел" name="Payment" color="E3C1EE" x="988" y="285" />
+			<entity schema="crm в хостел" name="Requisites" color="E3C1EE" x="1007" y="646" />
+			<entity schema="crm в хостел" name="Room" color="E8EEC1" x="57" y="57" />
+			<entity schema="crm в хостел" name="Service" color="E9C1EE" x="684" y="57" />
+			<entity schema="crm в хостел" name="Settlement" color="C2EEC1" x="684" y="285" />
+			<entity schema="crm в хостел" name="Tarif" color="E9C1EE" x="475" y="57" />
+		</diagram>
+	</diagram_group>
+</project>

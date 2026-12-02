@@ -1,0 +1,50 @@
+[
+    {
+        "ID_booking": 1,
+        "fk_guest": 1,
+        "fk_bed": 1,
+        "date_start_bookig": "2026-10-07T00:00:00",
+        "date_finish_booking": "2026-10-10T00:00:00",
+        "status": "Заселён"
+    },
+    {
+        "ID_booking": 2,
+        "fk_guest": 2,
+        "fk_bed": 2,
+        "date_start_bookig": "2026-10-08T00:00:00",
+        "date_finish_booking": "2026-10-15T00:00:00",
+        "status": "Забронировано"
+    },
+    {
+        "ID_booking": 3,
+        "fk_guest": 3,
+        "fk_bed": 3,
+        "date_start_bookig": "2026-10-07T00:00:00",
+        "date_finish_booking": "2026-10-10T00:00:00",
+        "status": "Заселён"
+    },
+    {
+        "ID_booking": 4,
+        "fk_guest": 4,
+        "fk_bed": 4,
+        "date_start_bookig": "2026-10-11T00:00:00",
+        "date_finish_booking": "2026-10-18T00:00:00",
+        "status": "Забронировано"
+    },
+    {
+        "ID_booking": 5,
+        "fk_guest": 5,
+        "fk_bed": 5,
+        "date_start_bookig": "2026-10-12T00:00:00",
+        "date_finish_booking": "2026-10-20T00:00:00",
+        "status": "Забронировано"
+    },
+    {
+        "ID_booking": 6,
+        "fk_guest": 6,
+        "fk_bed": 6,
+        "date_start_bookig": "2026-10-14T00:00:00",
+        "date_finish_booking": "2026-10-19T00:00:00",
+        "status": "Забронировано"
+    }
+]

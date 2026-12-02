@@ -1,0 +1,74 @@
+[
+    {
+        "ID_guest": 1,
+        "FIO": "Иванов Иван Иванович",
+        "date_born": "1990-05-12T00:00:00",
+        "seria_pasport": 1234,
+        "number_pasport": 567890,
+        "who_gave": "МВД России",
+        "date_issue": "2010-06-20T00:00:00",
+        "registration": "г. Петрозаводск, ул. Ленина, д. 1, кв. 10",
+        "citizenship": "РФ",
+        "contact_phone": 79991234567
+    },
+    {
+        "ID_guest": 2,
+        "FIO": "Смирнова Елена Сергеевна",
+        "date_born": "1995-08-24T00:00:00",
+        "seria_pasport": 4518,
+        "number_pasport": 741258,
+        "who_gave": "ГУ МВД по г. Москве",
+        "date_issue": "2015-09-14T00:00:00",
+        "registration": "г. Москва, ул. Тверская, д. 12, кв. 45",
+        "citizenship": "РФ",
+        "contact_phone": 79165554433
+    },
+    {
+        "ID_guest": 3,
+        "FIO": "Кузнецов Алексей Петрович",
+        "date_born": "1984-02-03T00:00:00",
+        "seria_pasport": 2209,
+        "number_pasport": 369852,
+        "who_gave": "ОВД Нижегородского р-на",
+        "date_issue": "2004-03-19T00:00:00",
+        "registration": "г. Нижний Новгород, пр-т Гагарина, д. 50",
+        "citizenship": "РФ",
+        "contact_phone": 79038887766
+    },
+    {
+        "ID_guest": 4,
+        "FIO": "Петрова Анна Дмитриевна",
+        "date_born": "1998-11-30T00:00:00",
+        "seria_pasport": 4019,
+        "number_pasport": 951753,
+        "who_gave": "ТП №5 УФМС по СПб",
+        "date_issue": "2018-12-10T00:00:00",
+        "registration": "г. Санкт-Петербург, Невский пр-т, д. 88",
+        "citizenship": "РФ",
+        "contact_phone": 79213332211
+    },
+    {
+        "ID_guest": 5,
+        "FIO": "Козлов Дмитрий Андреевич",
+        "date_born": "1988-07-15T00:00:00",
+        "seria_pasport": 5210,
+        "number_pasport": 147258,
+        "who_gave": "ОУФМС России по Омской обл.",
+        "date_issue": "2008-08-05T00:00:00",
+        "registration": "г. Омск, ул. Маркса, д. 24, кв. 7",
+        "citizenship": "РФ",
+        "contact_phone": 79134449900
+    },
+    {
+        "ID_guest": 6,
+        "FIO": "Новиков Артем Викторович",
+        "date_born": "1992-04-19T00:00:00",
+        "seria_pasport": 1,
+        "number_pasport": 189275,
+        "who_gave": "УМВД по Дзержинску",
+        "date_issue": "2012-05-22T00:00:00",
+        "registration": "г. Дзержинск, пр-т Циолковского, д. 15",
+        "citizenship": "РФ",
+        "contact_phone": 79501112233
+    }
+]

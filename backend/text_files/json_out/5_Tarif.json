@@ -1,0 +1,44 @@
+[
+    {
+        "ID_tarif": 1,
+        "date_start_tarif": "2026-01-01T00:00:00",
+        "cost": 1200,
+        "date_finisg_tarif": "2026-12-31T00:00:00",
+        "conditions": "Базовый тариф, комната №1 (эконом)"
+    },
+    {
+        "ID_tarif": 2,
+        "date_start_tarif": "2026-01-01T00:00:00",
+        "cost": 1200,
+        "date_finisg_tarif": "2026-12-31T00:00:00",
+        "conditions": "Базовый тариф, комната №2 (эконом)"
+    },
+    {
+        "ID_tarif": 3,
+        "date_start_tarif": "2026-01-01T00:00:00",
+        "cost": 1500,
+        "date_finisg_tarif": "2026-12-31T00:00:00",
+        "conditions": "Стандартный тариф, комната №3"
+    },
+    {
+        "ID_tarif": 4,
+        "date_start_tarif": "2026-01-01T00:00:00",
+        "cost": 1500,
+        "date_finisg_tarif": "2026-12-31T00:00:00",
+        "conditions": "Стандартный тариф, комната №4"
+    },
+    {
+        "ID_tarif": 5,
+        "date_start_tarif": "2026-01-01T00:00:00",
+        "cost": 2200,
+        "date_finisg_tarif": "2026-12-31T00:00:00",
+        "conditions": "Комфорт тариф, комната №5"
+    },
+    {
+        "ID_tarif": 6,
+        "date_start_tarif": "2026-01-01T00:00:00",
+        "cost": 2500,
+        "date_finisg_tarif": "2026-12-31T00:00:00",
+        "conditions": "Повышенный комфорт, комната №6"
+    }
+]

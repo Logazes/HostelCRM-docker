@@ -1,0 +1,50 @@
+[
+    {
+        "ID_settlement": 1,
+        "fk_booking": 1,
+        "date_start_settlement": "2026-10-07T14:00:00",
+        "fk_services": 1,
+        "date_finish_settlement": "2026-10-10T12:00:00",
+        "count_night": 3
+    },
+    {
+        "ID_settlement": 2,
+        "fk_booking": 2,
+        "date_start_settlement": "2026-10-08T14:00:00",
+        "fk_services": 1,
+        "date_finish_settlement": "2026-10-15T12:00:00",
+        "count_night": 7
+    },
+    {
+        "ID_settlement": 3,
+        "fk_booking": 3,
+        "date_start_settlement": "2026-10-07T14:00:00",
+        "fk_services": 1,
+        "date_finish_settlement": "2026-10-10T12:00:00",
+        "count_night": 3
+    },
+    {
+        "ID_settlement": 4,
+        "fk_booking": 4,
+        "date_start_settlement": "2026-10-11T12:00:00",
+        "fk_services": 1,
+        "date_finish_settlement": "2026-10-18T12:00:00",
+        "count_night": 7
+    },
+    {
+        "ID_settlement": 5,
+        "fk_booking": 5,
+        "date_start_settlement": "2026-10-12T15:00:00",
+        "fk_services": 1,
+        "date_finish_settlement": "2026-10-20T12:00:00",
+        "count_night": 8
+    },
+    {
+        "ID_settlement": 6,
+        "fk_booking": 6,
+        "date_start_settlement": "2026-10-14T10:00:00",
+        "fk_services": 1,
+        "date_finish_settlement": "2026-10-19T12:00:00",
+        "count_night": 5
+    }
+]

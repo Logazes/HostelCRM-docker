@@ -1,0 +1,32 @@
+[
+    {
+        "ID_bed": 1,
+        "fk_room": 1,
+        "number_bed": 1
+    },
+    {
+        "ID_bed": 2,
+        "fk_room": 2,
+        "number_bed": 1
+    },
+    {
+        "ID_bed": 3,
+        "fk_room": 3,
+        "number_bed": 1
+    },
+    {
+        "ID_bed": 4,
+        "fk_room": 4,
+        "number_bed": 1
+    },
+    {
+        "ID_bed": 5,
+        "fk_room": 5,
+        "number_bed": 1
+    },
+    {
+        "ID_bed": 6,
+        "fk_room": 6,
+        "number_bed": 1
+    }
+]
