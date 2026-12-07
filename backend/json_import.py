@@ -119,6 +119,11 @@ def _date(value):
         return datetime.fromisoformat(text).date() if text else None
 
 
+def _datetime(value):
+        text = _text(value)
+        return datetime.fromisoformat(text) if text else None
+
+
 def _same_day(value):
         """Booking stores DATE only; preserve the source calendar date."""
         return _date(value)
@@ -159,6 +164,7 @@ def _read_sheet(name: str) -> list:
 def _import_by_id(session, model, rows, id_field, fields, converters=None):
         converters = converters or {}
         created = 0
+        conflicts = []
         for row_number, row in enumerate(rows, start=1):
                 source_id = _number(row.get(id_field))
                 values = {}
@@ -182,9 +188,23 @@ def _import_by_id(session, model, rows, id_field, fields, converters=None):
                         session.add(model(**{id_field: source_id, **values}))
                         created += 1
                 else:
+                        if model is m.Guest:
+                                passport_conflict = session.query(m.Guest).filter(
+                                        m.Guest.ID_guest != source_id,
+                                        m.Guest.seria_pasport == values.get("seria_pasport"),
+                                        m.Guest.number_pasport == values.get("number_pasport"),
+                                ).first()
+                                if passport_conflict is not None:
+                                        conflicts.append(
+                                                f"Guest {source_id}: паспорт уже используется гостем "
+                                                f"{passport_conflict.ID_guest}"
+                                        )
+                                        continue
                         for key, value in values.items():
                                 setattr(existing, key, value)
         session.flush()
+        for conflict in conflicts:
+                print(f"[пропуск] {conflict}")
         return created
 
 
@@ -228,6 +248,47 @@ def import_rooms_and_beds(session) -> dict:
         return totals
 
 
+def import_guests_and_bookings_from_sheets(session) -> dict:
+        """Import Guest and Booking sheets before financial tables."""
+        totals = {}
+        totals["Guest"] = _import_by_id(
+                session, m.Guest, _read_sheet("7_Guest"), "ID_guest",
+                ("FIO", "date_born", "seria_pasport", "number_pasport",
+                 "who_gave", "date_issue", "registration", "citizenship",
+                 "contact_phone"),
+                {"date_born": _date, "date_issue": _date})
+        totals["Booking"] = _import_by_id(
+                session, m.Booking, _read_sheet("12_Booking"), "ID_booking",
+                ("fk_guest", "fk_bed", "date_start_bookig",
+                 "date_finish_booking", "status"),
+                {"date_start_bookig": _date, "date_finish_booking": _date})
+        return totals
+
+
+def import_dependent_data(session) -> dict:
+        """Fill tables that depend on already imported guests and bookings.
+
+        The sheets contain stable IDs, so rerunning the import updates existing
+        rows instead of creating duplicates.  Foreign keys are checked before
+        insertion to produce a useful error rather than an orphaned row.
+        """
+        totals = {}
+        totals["Payee"] = _import_by_id(
+                session, m.Payee, _read_sheet("11_Payee"), "ID_payee",
+                ("fk_guest", "is_contragent", "fk_contragent"))
+        totals["Settlement"] = _import_by_id(
+                session, m.Settlement, _read_sheet("13_Settlement"), "ID_settlement",
+                ("fk_booking", "date_start_settlement", "fk_services",
+                 "date_finish_settlement", "count_night"),
+                {"date_start_settlement": _datetime,
+                 "date_finish_settlement": _datetime})
+        totals["Payment"] = _import_by_id(
+                session, m.Payment, _read_sheet("14_Payment"), "ID_payment",
+                ("fk_stay", "date_pay", "summ", "type_pay", "fk_payee", "status"),
+                {"date_pay": _datetime})
+        return totals
+
+
 def _rebuild_rooms_and_bookings(session) -> None:
         # Refuse to delete bookings that already have downstream financial records.
         if session.query(m.Settlement).join(m.Booking).count():
@@ -255,9 +316,13 @@ def import_guests(json_path: Optional[Path] = None) -> Tuple[int, int]:
         guests_created = bookings_created = skipped = 0
         with Session() as session:
                 with session.begin():
-                        _rebuild_rooms_and_bookings(session)
+                        # Импорт по стабильным ID обновляет существующие записи,
+                        # поэтому удалять Booking/Room/Bed перед загрузкой не нужно.
+                        # Удаление ломало повторный запуск после создания Settlement.
                         imported = import_reference_data(session)
                         imported.update(import_rooms_and_beds(session))
+                        imported.update(import_guests_and_bookings_from_sheets(session))
+                        imported.update(import_dependent_data(session))
                         for row_number, item in enumerate(data, start=1):
                                 if not isinstance(item, dict) or not _text(_value(item, "ФИО")):
                                         skipped += 1

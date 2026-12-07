@@ -1,19 +1,19 @@
-import sqlalchemy as sql
-from  sqlalchemy.orm import DeclarativeBase, sessionmaker
+import os
 from pathlib import Path
 
-USER_HOME  = Path.home() # получаем путь до папки пользователя
-app_folder = USER_HOME / ".HostelCRM" # логически создаем  скрытую (.) папку, где хранится бд
-app_folder.mkdir(
-    parents=True, # создает родительские директории
-    exist_ok=True # если директория уже есть, то пропуск
-) # физически создаем папку
+import sqlalchemy as sql
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DB_PATH = app_folder / "database.db" # полный путь до БД
-DB_URL = f"sqlite:///{DB_PATH}" # создаем URL путь
+USER_HOME = Path.home()
+app_folder = USER_HOME / ".HostelCRM"
+app_folder.mkdir(parents=True, exist_ok=True)
 
-engine = sql.create_engine(DB_URL, echo=True)
-Session = sessionmaker(engine)
+DB_PATH = Path(os.environ.get("HOSTELCRM_DB_PATH", app_folder / "database.db"))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+DB_URL = sql.URL.create("sqlite", database=str(DB_PATH.resolve()))
+
+engine = sql.create_engine(DB_URL, echo=False)
+Session = sessionmaker(bind=engine, expire_on_commit=False)
 
 class Base(DeclarativeBase):
     pass

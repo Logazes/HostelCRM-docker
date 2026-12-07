@@ -39,7 +39,7 @@ class Contract(Base):
 
     ID_contract: Mapped[int] = mapped_column(Integer, primary_key=True)
     contact_name: Mapped[str] = mapped_column(Text, nullable=False)
-    date_start: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('sysdate'))
+    date_start: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
     date_finish: Mapped[Optional[datetime.date]] = mapped_column(Date)
     status: Mapped[Optional[str]] = mapped_column(CHAR(10))
 
@@ -93,7 +93,7 @@ class Tarif(Base):
     __tablename__ = 'Tarif'
 
     ID_tarif: Mapped[int] = mapped_column(Integer, primary_key=True)
-    date_start_tarif: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('sysdate'))
+    date_start_tarif: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
     cost: Mapped[Optional[int]] = mapped_column(Integer)
     date_finisg_tarif: Mapped[Optional[datetime.date]] = mapped_column(Date)
     conditions: Mapped[Optional[str]] = mapped_column(CHAR(100))
@@ -147,14 +147,14 @@ class Room(Base):
     tarif: Mapped[decimal.Decimal] = mapped_column(ForeignKey('Tarif.ID_tarif'), nullable=False)
 
     Tarif_: Mapped['Tarif'] = relationship('Tarif', back_populates='Room')
-    Bed: Mapped['Bed'] = relationship('Bed', uselist=False, back_populates='Room_')
+    Bed: Mapped[list['Bed']] = relationship('Bed', back_populates='Room_')
 
 
 class Bed(Base):
     __tablename__ = 'Bed'
     __table_args__ = (
-        UniqueConstraint('fk_room', name='unq_Койка-место_number_room'),
-        Index('unq_number_room', 'fk_room', unique=True)
+        UniqueConstraint('fk_room', 'number_bed', name='unq_Койка-место_number_room'),
+        Index('unq_number_room', 'fk_room', 'number_bed', unique=True)
     )
 
     ID_bed: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -184,8 +184,8 @@ class Booking(Base):
     ID_booking: Mapped[int] = mapped_column(Integer, primary_key=True)
     fk_guest: Mapped[int] = mapped_column(ForeignKey('Guest.ID_guest', ondelete='CASCADE', onupdate='CASCADE'), nullable=False)
     fk_bed: Mapped[int] = mapped_column(ForeignKey('Bed.ID_bed'), nullable=False)
-    date_start_bookig: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('sysdate'))
-    date_finish_booking: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('sysdate'))
+    date_start_bookig: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
+    date_finish_booking: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
     status: Mapped[Optional[str]] = mapped_column(CHAR(15))
 
     Bed_: Mapped['Bed'] = relationship('Bed', back_populates='Booking')
@@ -202,7 +202,7 @@ class Settlement(Base):
 
     ID_settlement: Mapped[int] = mapped_column(Integer, primary_key=True)
     fk_booking: Mapped[int] = mapped_column(ForeignKey('Booking.ID_booking', ondelete='CASCADE'), nullable=False)
-    date_start_settlement: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False, server_default=text('systimestamp'))
+    date_start_settlement: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False, server_default=text('CURRENT_TIMESTAMP'))
     fk_services: Mapped[decimal.Decimal] = mapped_column(ForeignKey('Service.ID_service'), nullable=False)
     date_finish_settlement: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
     count_night: Mapped[Optional[int]] = mapped_column(Integer)
@@ -217,7 +217,7 @@ class Payment(Base):
 
     ID_payment: Mapped[int] = mapped_column(Integer, primary_key=True)
     fk_stay: Mapped[int] = mapped_column(ForeignKey('Settlement.ID_settlement'), nullable=False)
-    date_pay: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False, server_default=text('systimestamp'))
+    date_pay: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False, server_default=text('CURRENT_TIMESTAMP'))
     summ: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
     type_pay: Mapped[str] = mapped_column(CHAR(15), nullable=False)
     fk_payee: Mapped[int] = mapped_column(ForeignKey('Payee.ID_payee'), nullable=False)
