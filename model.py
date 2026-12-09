@@ -187,6 +187,7 @@ class Booking(Base):
     date_start_bookig: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
     date_finish_booking: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
     status: Mapped[Optional[str]] = mapped_column(CHAR(15))
+    comment: Mapped[Optional[str]] = mapped_column(Text)
 
     Bed_: Mapped['Bed'] = relationship('Bed', back_populates='Booking')
     Guest_: Mapped['Guest'] = relationship('Guest', back_populates='Booking')
@@ -212,6 +213,26 @@ class Settlement(Base):
     Payment: Mapped[list['Payment']] = relationship('Payment', back_populates='Settlement_')
 
 
+class RoomCatalog(Base):
+    __tablename__ = 'RoomCatalog'
+
+    ID_catalog: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fk_room: Mapped[int] = mapped_column(ForeignKey('Room.ID_room', ondelete='CASCADE'), unique=True, nullable=False)
+    title: Mapped[str] = mapped_column(Text, default='Комната')
+    category: Mapped[str] = mapped_column(Text, default='Размещение')
+    description: Mapped[Optional[str]] = mapped_column(Text)
+    image_url: Mapped[Optional[str]] = mapped_column(Text)
+    is_published: Mapped[bool] = mapped_column(default=True)
+
+
+class GuestExtra(Base):
+    __tablename__ = 'GuestExtra'
+
+    ID_extra: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fk_guest: Mapped[int] = mapped_column(ForeignKey('Guest.ID_guest', ondelete='CASCADE'), unique=True, nullable=False)
+    comment: Mapped[Optional[str]] = mapped_column(Text)
+
+
 class Payment(Base):
     __tablename__ = 'Payment'
 
@@ -227,3 +248,10 @@ class Payment(Base):
     Settlement_: Mapped['Settlement'] = relationship('Settlement', back_populates='Payment')
 
 Base.metadata.create_all(engine)
+
+# Небольшая совместимая миграция для существующей SQLite-БД.
+# create_all не добавляет новые колонки в уже существующие таблицы.
+with engine.begin() as connection:
+    columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(Booking)").fetchall()}
+    if "comment" not in columns:
+        connection.exec_driver_sql("ALTER TABLE Booking ADD COLUMN comment TEXT")
