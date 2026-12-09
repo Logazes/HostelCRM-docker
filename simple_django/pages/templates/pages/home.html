@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Hostel — простое место для отдыха</title>
+  <link rel="stylesheet" href="{% static 'pages/css/style.css' %}">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a class="logo" href="{% url 'home' %}"><img src="{% static 'pages/img/logo.svg' %}" alt="Simple Hostel"></a>
+      <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
+      <nav class="header__nav">
+        <a href="#booking">Бронирование</a><a href="#rooms">Комнаты</a><a href="#about">О хостеле</a><a href="#contacts">Контакты</a>
+      </nav>
+      <a class="header__login" href="{% url 'login' %}">Войти <span>↗</span></a>
+    </div>
+  </header>
+  <main>
+    {% if booking_done %}<div class="container"><div class="success-message">Заявка отправлена. Администратор свяжется с вами для подтверждения.</div></div>{% endif %}
+    <section class="hero"><div class="container hero__grid">
+      <div class="hero__content"><p class="eyebrow">Simple Hostel · Петрозаводск</p><h1>Простые вещи.<br><em>Комфортный отдых.</em></h1><p class="hero__lead">Минималистичный хостел в центре города: удобные места, спокойная атмосфера и бронирование без лишних шагов.</p><a class="button-link" href="#booking">Забронировать <span>↗</span></a></div>
+      <div class="hero__image"><img src="{% static 'pages/img/hero-img.png' %}" alt="Светлый интерьер хостела"><span class="hero__stamp">Сделано<br>для отдыха</span></div>
+    </div></section>
+    <section class="results" id="about"><div class="container">
+      <div class="facts"><div><b>V.1</b><span>Гибкие даты<br>заселения</span></div><div><b>V.2</b><span>Комнаты с<br>удобными местами</span></div><div><b>V.3</b><span>Подтверждение<br>через HostelCRM</span></div></div>
+      <div class="result__grid"><img src="{% static 'pages/img/result-img.png' %}" alt="Общая зона хостела"><div class="result__copy"><p class="eyebrow">О нас</p><h2>Продумано для<br>хорошего отдыха</h2><p>Пространство, где всё на своём месте: рабочие зоны, общая кухня и уютные комнаты для коротких и долгих поездок.</p><p>Выберите даты, оставьте контакты — заявка появится в системе, а администратор быстро её обработает.</p></div></div>
+    </div></section>
+    <section class="booking-section" id="booking"><div class="container booking-grid"><div><p class="eyebrow">Онлайн-бронирование</p><h2>Найдите<br>своё место</h2><p>Календарь поможет выбрать даты проживания. Система проверит занятость койко-мест и сохранит вашу заявку в базе хостела.</p></div><form class="booking-form" method="post" action="{% url 'book_room' %}">{% csrf_token %}<div class="form-heading"><span>01</span><strong>Оставьте заявку</strong></div><label>Имя и фамилия<input required name="FIO" placeholder="Иван Иванов"></label><label>Телефон<input required name="phone" type="tel" placeholder="+7 900 000-00-00"></label><div class="form-row"><label>Заезд<input required name="date_start" type="date"></label><label>Выезд<input required name="date_finish" type="date"></label></div><button class="button-link button-link--full" type="submit">Отправить заявку <span>↗</span></button></form></div></section>
+    <section class="products" id="rooms"><div class="container"><p class="eyebrow">Размещение</p><div class="section-heading"><h2>Комнаты<br>и места</h2><p>Выберите подходящий вариант —<br>остальное мы берём на себя.</p></div><div class="product-grid">{% for room in rooms %}<article class="product"><div class="product__top"><span class="room-number">№ {{ room.number_room }}</span><span class="product__arrow">↗</span></div><h3>{{ room.count_bed }} мест</h3><small>Тариф: {{ room.tarif }}</small><p>Чистая комната с доступом к общим зонам хостела.</p><a href="#booking">Выбрать даты <b>→</b></a></article>{% empty %}<p>Информация о комнатах пока не загружена.</p>{% endfor %}</div></div></section>
+    <section class="partners"><div class="container partner-grid"><span class="partner-note">Всё необходимое<br>для комфортной поездки</span><span>Wi-Fi</span><span>Кухня</span><span>24/7</span></div></section>
+    <section class="sketch"><div class="container sketch__grid"><div><p class="eyebrow">Simple Hostel</p><h2>Ваше место<br>в городе</h2><p>Забронируйте проживание заранее и занимайтесь важным. Мы позаботимся о простой и понятной организации заезда.</p><a class="button-link" href="#booking">Забронировать <span>↗</span></a></div><img src="{% static 'pages/img/sketch-img.png' %}" alt="Деталь интерьера хостела"></div></section>
+  </main>
+  <footer id="contacts"><div class="container footer__top"><img src="{% static 'pages/img/logo-footer.svg' %}" alt="Simple Hostel"><div><p>Петрозаводск · ежедневно 09:00–23:00</p><p>Телефон: +7 900 000-00-00</p><p>Почта: hello@simple-hostel.local</p></div></div><div class="container footer__bottom"><span>Simple Hostel · HostelCRM</span><a href="#">↑ Наверх</a></div></footer>
+  {% if messages %}<div class="messages">{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}</div>{% endif %}
+  <script src="{% static 'pages/js/main.js' %}"></script>
+</body>
+</html>
