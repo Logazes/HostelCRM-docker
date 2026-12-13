@@ -146,6 +146,7 @@ CREATE TABLE IF NOT EXISTS Bed (
 	ID_bed               INT NOT NULL  PRIMARY KEY  ,
 	fk_room              INT NOT NULL    ,
 	number_bed           INT NOT NULL    ,
+	bed_type             TEXT           ,
 	CONSTRAINT "unq_Койка-место_number_room" UNIQUE ( fk_room, number_bed ),
 	FOREIGN KEY ( fk_room ) REFERENCES Room( ID_room )  ON UPDATE CASCADE
  );

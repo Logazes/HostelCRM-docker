@@ -4,6 +4,7 @@ import decimal
 
 from sqlalchemy import CHAR, Date, DateTime, ForeignKey, Index, Integer, Numeric, Text, UniqueConstraint, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.schema import CreateIndex
 
 from backend.db_engine import Base, engine
 
@@ -148,6 +149,7 @@ class Room(Base):
 
     Tarif_: Mapped['Tarif'] = relationship('Tarif', back_populates='Room')
     Bed: Mapped[list['Bed']] = relationship('Bed', back_populates='Room_')
+    Images: Mapped[list['RoomImage']] = relationship('RoomImage', back_populates='Room_', cascade='all, delete-orphan')
 
 
 class Bed(Base):
@@ -160,6 +162,7 @@ class Bed(Base):
     ID_bed: Mapped[int] = mapped_column(Integer, primary_key=True)
     fk_room: Mapped[int] = mapped_column(ForeignKey('Room.ID_room', onupdate='CASCADE'), nullable=False)
     number_bed: Mapped[int] = mapped_column(Integer, nullable=False)
+    bed_type: Mapped[Optional[str]] = mapped_column(Text)
 
     Room_: Mapped['Room'] = relationship('Room', back_populates='Bed')
     Booking: Mapped[list['Booking']] = relationship('Booking', back_populates='Bed_')
@@ -225,12 +228,30 @@ class RoomCatalog(Base):
     is_published: Mapped[bool] = mapped_column(default=True)
 
 
+class RoomImage(Base):
+    __tablename__ = 'RoomImage'
+
+    ID_image: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fk_room: Mapped[int] = mapped_column(ForeignKey('Room.ID_room', ondelete='CASCADE'), nullable=False)
+    image_url: Mapped[str] = mapped_column(Text, nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    Room_: Mapped['Room'] = relationship('Room', back_populates='Images')
+
+
 class GuestExtra(Base):
     __tablename__ = 'GuestExtra'
 
     ID_extra: Mapped[int] = mapped_column(Integer, primary_key=True)
     fk_guest: Mapped[int] = mapped_column(ForeignKey('Guest.ID_guest', ondelete='CASCADE'), unique=True, nullable=False)
     comment: Mapped[Optional[str]] = mapped_column(Text)
+
+
+class PaymentService(Base):
+    __tablename__ = 'PaymentService'
+
+    fk_payment: Mapped[int] = mapped_column(ForeignKey('Payment.ID_payment', ondelete='CASCADE'), primary_key=True)
+    fk_service: Mapped[int] = mapped_column(ForeignKey('Service.ID_service'), primary_key=True, index=True)
 
 
 class Payment(Base):
@@ -247,11 +268,33 @@ class Payment(Base):
     Payee_: Mapped['Payee'] = relationship('Payee', back_populates='Payment')
     Settlement_: Mapped['Settlement'] = relationship('Settlement', back_populates='Payment')
 
+
+class FinanceTax(Base):
+    __tablename__ = 'FinanceTax'
+
+    month: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    amount_kopecks: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+CRM_QUERY_INDEXES = (
+    Index('idx_booking_bed_dates', Booking.fk_bed, Booking.date_start_bookig, Booking.date_finish_booking),
+    Index('idx_booking_guest', Booking.fk_guest),
+    Index('idx_booking_finish', Booking.date_finish_booking),
+    Index('idx_payment_date_pay', Payment.date_pay),
+    Index('idx_payment_stay', Payment.fk_stay),
+    Index('idx_payment_payee', Payment.fk_payee),
+    Index('idx_room_image_room_position', RoomImage.fk_room, RoomImage.position, RoomImage.ID_image),
+)
+
 Base.metadata.create_all(engine)
 
-# Небольшая совместимая миграция для существующей SQLite-БД.
-# create_all не добавляет новые колонки в уже существующие таблицы.
+# create_all не обновляет колонки и индексы уже существующих таблиц.
 with engine.begin() as connection:
     columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(Booking)").fetchall()}
     if "comment" not in columns:
         connection.exec_driver_sql("ALTER TABLE Booking ADD COLUMN comment TEXT")
+    bed_columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(Bed)")}
+    if 'bed_type' not in bed_columns:
+        connection.exec_driver_sql('ALTER TABLE Bed ADD COLUMN bed_type TEXT')
+    for index in CRM_QUERY_INDEXES:
+        connection.execute(CreateIndex(index, if_not_exists=True))
