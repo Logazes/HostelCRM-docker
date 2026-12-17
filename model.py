@@ -2,7 +2,7 @@ from typing import Optional
 import datetime
 import decimal
 
-from sqlalchemy import CHAR, Date, DateTime, ForeignKey, Index, Integer, Numeric, Text, UniqueConstraint, text
+from sqlalchemy import Date, DateTime, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.schema import CreateIndex
 
@@ -13,8 +13,8 @@ class Adress(Base):
 
     ID_address: Mapped[int] = mapped_column(Integer, primary_key=True)
     post_index: Mapped[str] = mapped_column(Text, nullable=False)
-    subject: Mapped[str] = mapped_column(CHAR(40), nullable=False)
-    city: Mapped[str] = mapped_column(CHAR(20), nullable=False)
+    subject: Mapped[str] = mapped_column(String(40), nullable=False)
+    city: Mapped[str] = mapped_column(String(20), nullable=False)
     street: Mapped[Optional[str]] = mapped_column(Text)
     house: Mapped[Optional[str]] = mapped_column(Text)
 
@@ -28,9 +28,9 @@ class Agent(Base):
     __tablename__ = 'Agent'
 
     ID_agent: Mapped[int] = mapped_column(Integer, primary_key=True)
-    FIO: Mapped[str] = mapped_column(CHAR(40), nullable=False)
+    FIO: Mapped[str] = mapped_column(String(40), nullable=False)
     contact_title: Mapped[str] = mapped_column(Text, nullable=False)
-    contact_phone: Mapped[Optional[str]] = mapped_column(CHAR(15))
+    contact_phone: Mapped[Optional[str]] = mapped_column(String(15))
 
     Contragent: Mapped['Contragent'] = relationship('Contragent', uselist=False, back_populates='Agent_')
 
@@ -42,7 +42,7 @@ class Contract(Base):
     contact_name: Mapped[str] = mapped_column(Text, nullable=False)
     date_start: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
     date_finish: Mapped[Optional[datetime.date]] = mapped_column(Date)
-    status: Mapped[Optional[str]] = mapped_column(CHAR(10))
+    status: Mapped[Optional[str]] = mapped_column(String(10))
 
     Contragent: Mapped['Contragent'] = relationship('Contragent', uselist=False, back_populates='Contract_')
 
@@ -51,15 +51,15 @@ class Guest(Base):
     __tablename__ = 'Guest'
 
     ID_guest: Mapped[int] = mapped_column(Integer, primary_key=True)
-    FIO: Mapped[str] = mapped_column(CHAR(40), nullable=False)
+    FIO: Mapped[str] = mapped_column(String(40), nullable=False)
     date_born: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    seria_pasport: Mapped[str] = mapped_column(CHAR(4), nullable=False)
-    number_pasport: Mapped[str] = mapped_column(CHAR(6), nullable=False)
-    who_gave: Mapped[str] = mapped_column(CHAR(30), nullable=False)
+    seria_pasport: Mapped[str] = mapped_column(String(4), nullable=False)
+    number_pasport: Mapped[str] = mapped_column(String(6), nullable=False)
+    who_gave: Mapped[str] = mapped_column(String(30), nullable=False)
     date_issue: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    registration: Mapped[str] = mapped_column(CHAR(100), nullable=False)
-    citizenship: Mapped[str] = mapped_column(CHAR(15), nullable=False)
-    contact_phone: Mapped[Optional[str]] = mapped_column(CHAR(15))
+    registration: Mapped[str] = mapped_column(String(100), nullable=False)
+    citizenship: Mapped[str] = mapped_column(String(15), nullable=False)
+    contact_phone: Mapped[Optional[str]] = mapped_column(String(15))
 
     Payee: Mapped[list['Payee']] = relationship('Payee', back_populates='Guest_')
     Booking: Mapped[list['Booking']] = relationship('Booking', back_populates='Guest_')
@@ -70,10 +70,10 @@ class Requisites(Base):
 
     ID_requisites: Mapped[int] = mapped_column(Integer, primary_key=True)
     fk_contragent: Mapped[str] = mapped_column(Text, nullable=False)
-    requisites_score: Mapped[str] = mapped_column(CHAR(20), nullable=False)
-    BIK: Mapped[str] = mapped_column(CHAR(9), nullable=False)
-    correspondent_scope: Mapped[str] = mapped_column(CHAR(20), nullable=False)
-    name_bank: Mapped[Optional[str]] = mapped_column(CHAR(200))
+    requisites_score: Mapped[str] = mapped_column(String(20), nullable=False)
+    BIK: Mapped[str] = mapped_column(String(9), nullable=False)
+    correspondent_scope: Mapped[str] = mapped_column(String(20), nullable=False)
+    name_bank: Mapped[Optional[str]] = mapped_column(String(200))
 
     Contragent: Mapped[list['Contragent']] = relationship('Contragent', back_populates='Requisites_')
 
@@ -82,9 +82,9 @@ class Service(Base):
     __tablename__ = 'Service'
 
     ID_service: Mapped[int] = mapped_column(Integer, primary_key=True)
-    name: Mapped[str] = mapped_column(CHAR(30), nullable=False)
-    type_services: Mapped[Optional[str]] = mapped_column(CHAR(30))
-    discription: Mapped[Optional[str]] = mapped_column(CHAR(100))
+    name: Mapped[str] = mapped_column(String(30), nullable=False)
+    type_services: Mapped[Optional[str]] = mapped_column(String(30))
+    discription: Mapped[Optional[str]] = mapped_column(String(100))
     cost: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric)
 
     Settlement: Mapped[list['Settlement']] = relationship('Settlement', back_populates='Service_')
@@ -97,7 +97,7 @@ class Tarif(Base):
     date_start_tarif: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
     cost: Mapped[Optional[int]] = mapped_column(Integer)
     date_finisg_tarif: Mapped[Optional[datetime.date]] = mapped_column(Date)
-    conditions: Mapped[Optional[str]] = mapped_column(CHAR(100))
+    conditions: Mapped[Optional[str]] = mapped_column(String(100))
 
     Room: Mapped['Room'] = relationship('Room', uselist=False, back_populates='Tarif_')
 
@@ -124,7 +124,7 @@ class Contragent(Base):
     fk_requisites: Mapped[int] = mapped_column(ForeignKey('Requisites.ID_requisites'), nullable=False)
     short_company_name: Mapped[Optional[str]] = mapped_column(Text)
     branch: Mapped[Optional[str]] = mapped_column(Text)
-    contact_phone: Mapped[Optional[str]] = mapped_column(CHAR(15))
+    contact_phone: Mapped[Optional[str]] = mapped_column(String(15))
     contact_email: Mapped[Optional[str]] = mapped_column(Text)
 
     Adress_: Mapped['Adress'] = relationship('Adress', foreign_keys=[fk_address], back_populates='Contragent_fk_address')
@@ -189,7 +189,7 @@ class Booking(Base):
     fk_bed: Mapped[int] = mapped_column(ForeignKey('Bed.ID_bed'), nullable=False)
     date_start_bookig: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
     date_finish_booking: Mapped[datetime.date] = mapped_column(Date, nullable=False, server_default=text('CURRENT_DATE'))
-    status: Mapped[Optional[str]] = mapped_column(CHAR(15))
+    status: Mapped[Optional[str]] = mapped_column(String(15))
     comment: Mapped[Optional[str]] = mapped_column(Text)
 
     Bed_: Mapped['Bed'] = relationship('Bed', back_populates='Booking')
@@ -261,7 +261,7 @@ class Payment(Base):
     fk_stay: Mapped[int] = mapped_column(ForeignKey('Settlement.ID_settlement'), nullable=False)
     date_pay: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False, server_default=text('CURRENT_TIMESTAMP'))
     summ: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
-    type_pay: Mapped[str] = mapped_column(CHAR(15), nullable=False)
+    type_pay: Mapped[str] = mapped_column(String(15), nullable=False)
     fk_payee: Mapped[int] = mapped_column(ForeignKey('Payee.ID_payee'), nullable=False)
     status: Mapped[Optional[str]] = mapped_column(Text)
 
@@ -290,11 +290,12 @@ Base.metadata.create_all(engine)
 
 # create_all не обновляет колонки и индексы уже существующих таблиц.
 with engine.begin() as connection:
-    columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(Booking)").fetchall()}
+    inspector = inspect(connection)
+    columns = {col["name"] for col in inspector.get_columns("Booking")}
     if "comment" not in columns:
-        connection.exec_driver_sql("ALTER TABLE Booking ADD COLUMN comment TEXT")
-    bed_columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(Bed)")}
-    if 'bed_type' not in bed_columns:
-        connection.exec_driver_sql('ALTER TABLE Bed ADD COLUMN bed_type TEXT')
+        connection.exec_driver_sql('ALTER TABLE "Booking" ADD COLUMN comment TEXT')
+    bed_columns = {col["name"] for col in inspector.get_columns("Bed")}
+    if "bed_type" not in bed_columns:
+        connection.exec_driver_sql('ALTER TABLE "Bed" ADD COLUMN bed_type TEXT')
     for index in CRM_QUERY_INDEXES:
         connection.execute(CreateIndex(index, if_not_exists=True))

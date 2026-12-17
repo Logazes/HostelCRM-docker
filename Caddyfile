@@ -1,0 +1,4 @@
+{$SITE_DOMAIN:terracorp.site} {
+	{$CADDY_TLS:}
+	reverse_proxy web:8000
+}

@@ -12,6 +12,7 @@ from defusedxml.common import DefusedXmlException
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.core.files.storage import default_storage
 from django.http import FileResponse, HttpRequest, HttpResponse, JsonResponse
 from django.http.multipartparser import MultiPartParser, MultiPartParserError
 from django.shortcuts import redirect, render
@@ -61,9 +62,12 @@ class _BookingConflict(ValueError):
 
 
 def _reserve_booking_write(session):
-    """Serialize availability reads with booking writes on SQLite."""
-    if session.get_bind().dialect.name == "sqlite":
+    """Serialize availability reads with booking writes."""
+    dialect_name = session.get_bind().dialect.name
+    if dialect_name == "sqlite":
         session.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    elif dialect_name == "postgresql":
+        session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": 7429103})
 
 
 def _booking_is_active():
@@ -148,15 +152,11 @@ def _room_image_urls(files):
     if any(not 0 < image.size <= 10 * 1024 * 1024 for image in files):
         raise ValueError("Размер изображения должен быть от 1 байта до 10 МБ")
     extensions = [_photo_extension(image) for image in files]
-    upload_dir = Path(settings.MEDIA_ROOT) / "room-images"
-    upload_dir.mkdir(parents=True, exist_ok=True)
     urls = []
     for image, extension in zip(files, extensions):
-        filename = f"{uuid4().hex}.{extension}"
-        with (upload_dir / filename).open("wb") as destination:
-            for chunk in image.chunks():
-                destination.write(chunk)
-        urls.append(f"{settings.MEDIA_URL.rstrip('/')}/room-images/{filename}")
+        relative_path = f"room-images/{uuid4().hex}.{extension}"
+        saved_path = default_storage.save(relative_path, image)
+        urls.append(default_storage.url(saved_path))
     return urls
 
 
@@ -664,6 +664,29 @@ def _read_database_workbook(upload, tables):
         workbook.close()
 
 
+def _sync_postgres_sequences(session, tables):
+    """Advance PostgreSQL serial sequences after explicit-ID bulk import."""
+    for table in tables:
+        pk_cols = list(table.primary_key.columns)
+        if len(pk_cols) != 1:
+            continue
+        pk_col = pk_cols[0]
+        if not isinstance(pk_col.type, Integer):
+            continue
+        seq_name = session.execute(
+            text("SELECT pg_get_serial_sequence(:table_name, :col_name)"),
+            {"table_name": f'"{table.name}"', "col_name": pk_col.name},
+        ).scalar()
+        if seq_name:
+            session.execute(
+                text(
+                    f'SELECT setval(:seq_name, COALESCE((SELECT MAX("{pk_col.name}") FROM "{table.name}"), 1), '
+                    f'(SELECT COUNT(*) > 0 FROM "{table.name}"))'
+                ),
+                {"seq_name": seq_name},
+            )
+
+
 @csrf_protect
 def api_admin_database_operation(request, action):
     if request.method != "POST":
@@ -679,7 +702,8 @@ def api_admin_database_operation(request, action):
     tables = db.Base.metadata.sorted_tables
     if action == "export":
         with Session() as session, session.begin():
-            session.execute(text("BEGIN"))  # Consistent read snapshot across SQLite tables.
+            if session.get_bind().dialect.name == "sqlite":
+                session.execute(text("BEGIN"))  # Consistent read snapshot across SQLite tables.
             output = _export_database(session)
         response = FileResponse(output, as_attachment=True, filename=f"hostelcrm-{timezone.localdate()}.xlsx")
         response["Cache-Control"] = "no-store"
@@ -693,8 +717,12 @@ def api_admin_database_operation(request, action):
             for table in tables:
                 if records.get(table.name):
                     session.execute(table.insert(), records[table.name])
-            if session.execute(text("PRAGMA foreign_key_check")).first() is not None:
-                raise ValueError("В книге есть ссылки на отсутствующие записи")
+            dialect_name = session.get_bind().dialect.name
+            if dialect_name == "sqlite":
+                if session.execute(text("PRAGMA foreign_key_check")).first() is not None:
+                    raise ValueError("В книге есть ссылки на отсутствующие записи")
+            elif dialect_name == "postgresql":
+                _sync_postgres_sequences(session, tables)
     except (BadZipFile, InvalidFileException, DefusedXmlException, ParseError, KeyError, OSError):
         return _api_error("Не удалось прочитать файл Excel. Данные не изменены.")
     except (IntegrityError, OverflowError):
