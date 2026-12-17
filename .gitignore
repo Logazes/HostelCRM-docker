@@ -1,7 +1,11 @@
 .env
+.idea/
 .venv/
 __pycache__/
 *.pyc
 *.pyo
+*.sqlite
+*.sqlite3
+*.db
 simple_django/staticfiles/
 simple_django/media/
