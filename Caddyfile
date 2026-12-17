@@ -1,4 +1,14 @@
 {$SITE_DOMAIN:terracorp.site} {
 	{$CADDY_TLS:}
+
+	@scanners {
+		path /.env* /.git* /.DS_Store /.vscode* /wp-* /xmlrpc.php /info.php /phpinfo* /actuator* /console* /server-status* /v2/_catalog* /ecp/* /telescope* /debug/* /trace.axd* /graphql* /api/graphql* /api/gql* /config.json* /login.action* /___proxy* /@vite/*
+	}
+	@scanner_ua {
+		header_regexp User-Agent (?i)(l9scan|leakix|zgrab|masscan|nikto|sqlmap|nuclei|nmap|dirbuster|gobuster)
+	}
+	respond @scanners 404
+	respond @scanner_ua 403
+
 	reverse_proxy web:8000
 }
